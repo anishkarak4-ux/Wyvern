@@ -33,6 +33,7 @@
   - [4.3 Pairwise Feature Engineering (46 Features)](#43-pairwise-feature-engineering-46-features)
   - [4.4 XGBoost Ranking Model](#44-xgboost-ranking-model)
   - [4.5 Rule F Dynamic Relative Gap Pruning](#45-rule-f-dynamic-relative-gap-pruning)
+  - [4.6 Phonetic Matching](#46-phonetic-matching-added-after-the-competition)
 - [5. Benchmark Results & Ablation Studies](#5-benchmark-results--ablation-studies)
 - [6. Repository Structure](#6-repository-structure)
 - [7. Getting Started](#7-getting-started)
@@ -178,6 +179,19 @@ Under standard thresholding ($\tau = 0.90$), large commercial entities with doze
 
 **Impact:** Eliminates **2.31 Million** false-positive branch distractors on test inference, boosting validation precision from $87.0\%$ to **$88.3\%+$** and raising Macro $F_{0.5}$ to **0.80526**.
 
+### 4.6 Phonetic Matching (Added After the Competition)
+Spelling-based features barely register a match when one name is written in an Indian script. `src/features/phonetic.py` romanizes names from nine Indian scripts, spells them by sound, and compares Soundex codes.
+
+| Name pair | Spelling similarity | Sound similarity |
+|:---|:---:|:---:|
+| Modern Finance / मॉडर्न फाइनेंस | 0.38 | 0.89 |
+| Sharma Traders / शर्मा ट्रेडर्स | 0.38 | 0.99 |
+| Gupta Medical Store / गुप्ता मेडिकल स्टोर | 0.41 | 0.97 |
+
+Both columns are Jaro-Winkler similarity. The four new features are `name_soundex_first_match`, `name_soundex_jaccard`, `name_romanized_jaro_winkler` and `name_scripts_differ`. `extract_extended_pair_features()` returns them after the 46 submitted ones.
+
+> The submitted model does not use these features, so they are not part of the 0.805 and 0.780 scores above. Measuring their effect needs retraining on the full competition data.
+
 ---
 
 ## 5. Benchmark Results & Ablation Studies
@@ -260,6 +274,7 @@ Wyvern/
 ├── tests/                             # Pytest automated unit test suite
 │   ├── test_normalization.py
 │   ├── test_pair_features.py
+│   ├── test_phonetic.py
 │   ├── test_rule_f.py
 │   └── test_validate_submission.py
 ├── utils/
